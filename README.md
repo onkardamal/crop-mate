@@ -2,7 +2,7 @@
 
 A Flask web app that recommends a crop from soil and climate readings, then adds tools for comparing crops, estimating profitability and browsing a seasonal calendar.
 
-> Status: personal project, run with Flask's development server. Market, price and community content is sample data (see [Data notes](#data-notes)). The home page looks up a location automatically (see [Privacy and external services](#privacy-and-external-services)).
+> Status: personal project, run with Flask's development server. Market, price and community content is sample data (see [Data notes](#data-notes)). Every page tries to detect the visitor's location automatically, in the browser and on the server (see [Privacy and external services](#privacy-and-external-services)).
 
 ## What it does
 
@@ -15,7 +15,7 @@ A Flask web app that recommends a crop from soil and climate readings, then adds
 | `/suitability` | Crop suitability by Indian state. |
 | `/market`, `/schemes`, `/community`, `/practices` | Reference pages. Their content is hard-coded in the Python source or templates, not fetched from live sources. |
 
-`POST /predict` returns the model's prediction on its own (form fields `Nitrogen`, `Phosporus`, `Potassium`, `Temperature`, `Humidity`, `pH`, `Rainfall`). The app defines 43 routes in `app.py`.
+`POST /predict` runs the model on its own (form fields `Nitrogen`, `Phosporus`, `Potassium`, `Temperature`, `Humidity`, `pH`, `Rainfall`). It responds by re-rendering `recommend.html`, which does not display the `result` value it is given, so the prediction is not visible in the response (`app.py` lines 693-734). The app defines 43 routes in `app.py`.
 
 ## Quick start
 
@@ -39,7 +39,7 @@ Open http://127.0.0.1:5000. `python app.py` starts Flask in debug mode, which is
 - Model: scikit-learn `RandomForestClassifier` (100 trees, 22 classes), saved as `model.pkl`.
 - Preprocessing: `minmaxscaler.pkl` followed by `standscaler.pkl`, applied in that order (`app.py` lines 710-712).
 - Training data: `Crop_recommendation.csv`, 2,200 rows, 7 features, 22 crop labels. Training is in `Crop Recommendation Using Machine Learning.ipynb`.
-- Input ranges are enforced in `utils.py`: N 0-140, P 0-145, K 0-205, temperature 8-44 C, humidity 14-100 %, pH 3.5-10, rainfall 20-300 mm.
+- `utils.py` defines input ranges: N 0-140, P 0-145, K 0-205, temperature 8-44 C, humidity 14-100 %, pH 3.5-10, rainfall 20-300 mm. Only `POST /predict` checks them (`app.py` line 704). `/api/smart-recommend`, which the `/recommend` form uses, does not, and the form's own limits are wider (for example rainfall up to 4000 mm and temperature up to 50 C).
 - The three pickles record scikit-learn 1.3.2, and `requirements.txt` pins `scikit-learn==1.3.2` to match. Loading them with a different scikit-learn version raises `InconsistentVersionWarning` and is not guaranteed to work.
 
 ## Data notes
@@ -51,14 +51,25 @@ Open http://127.0.0.1:5000. `python app.py` starts Flask in debug mode, which is
 
 ## Privacy and external services
 
-When the app runs, the server makes requests to these third-party services. Nothing is sent to them unless the relevant page or endpoint is used.
+CropMate contacts third-party services from both the visitor's browser and the server.
 
-- **Location from IP** (`get_user_location_from_ip`, `app.py` lines 1226-1260): `ip-api.com` (over plain HTTP), `ipapi.co` and `api.ipify.org`. The home page calls `/api/auto-detect` automatically when it loads (`templates/index.html` lines 321-336); `/recommend` and `/market` call it too. These lookups run on the server and do not forward the visitor's IP, so they locate the machine running the app. If every lookup fails, the app falls back to New Delhi.
-- **Reverse geocoding**: OpenStreetMap Nominatim (`app.py` line 1492) for coordinates sent by the browser.
-- **Weather**: the free Open-Meteo API (`app.py` lines 206-208). No API key is needed.
-- `location_service.py` lists further providers (ipapi.co, ipinfo.io, geoplugin.net, BigDataCloud, OpenCage). The Flask app does not import it; only `location_integration_example.py` and `test_location_detection.py` use it.
+**In the browser.** `static/location-detector.js` is loaded on every page (`templates/base.html`) and runs when the page loads, unless a location is already saved. It:
 
-Running the app locally therefore sends your own public IP address to the IP-lookup services above.
+1. asks for the browser's location (the browser shows a permission prompt) and sends the coordinates to `/api/location/reverse-geocode`, falling back to `api.bigdatacloud.net` directly;
+2. if that is refused or fails, calls `ipapi.co`, `ipinfo.io` and `www.geoplugin.net` directly from the browser, which sends the visitor's IP address to those services.
+
+The detected location is stored in `localStorage` (`cropmate_location`).
+
+**On the server** (`app.py`):
+
+- `/api/auto-detect` is called automatically by the home page (`templates/index.html` lines 321-336) and by `/recommend` and `/market`. It queries `ip-api.com` (over plain HTTP), `ipapi.co` and `api.ipify.org` (lines 1226-1260). These requests do not include the visitor's IP, so they locate the machine running the app.
+- `/api/location/detect`, `/api/location/current` and `/api/location/reverse-geocode` use `location_service.py` (lines 2626, 2648, 2708). It calls ipapi.co, ipinfo.io and geoplugin.net from the server, and BigDataCloud and OpenCage for reverse geocoding. The OpenCage request uses a placeholder API key, so it cannot succeed.
+
+**Known bug.** The route function `reverse_geocode()` for `/api/location/reverse-geocode` (line 2645) has the same name as the helper `reverse_geocode(lat, lon)` (line 1489) and replaces it. Every call to the helper therefore raises `TypeError`:
+
+- `/api/auto-detect` catches the error and always returns the New Delhi fallback, even when the IP lookup succeeded (the IP lookups still run first).
+- `/api/suitability/from-coords` returns HTTP 500.
+- The Nominatim lookup inside the helper (line 1492) and the Open-Meteo weather lookup that follows it (lines 206-208, 1533) are never reached on this path.
 
 ## Tests
 
@@ -86,7 +97,7 @@ On Windows, set `PYTHONUTF8=1` first (`set PYTHONUTF8=1` in cmd, `$env:PYTHONUTF
 app.py                  Flask app: routes, ML inference, calculators, sample data
 data_loader.py          Crop database (22 crops) and scoring helpers
 utils.py                Input validation and range parsing
-location_service.py     Alternative location helpers (not used by app.py)
+location_service.py     Location helpers used by the /api/location/* routes
 start.py                Optional launcher with dependency checks
 model.pkl, *.pkl        Random Forest model and the two scalers
 Crop_recommendation.csv Training data
