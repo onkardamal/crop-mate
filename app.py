@@ -2642,7 +2642,7 @@ def detect_location():
         }), 500
 
 @app.route('/api/location/reverse-geocode', methods=['POST'])
-def reverse_geocode():
+def api_location_reverse_geocode():
     """Reverse geocode coordinates to location"""
     try:
         from location_service import location_service
