@@ -62,16 +62,19 @@ The detected location is stored in `localStorage` (`cropmate_location`).
 
 **On the server** (`app.py`):
 
-- `/api/auto-detect` is called automatically by the home page (`templates/index.html` lines 321-336) and by `/recommend` and `/market`. It queries `ip-api.com` (over plain HTTP), `ipapi.co` and `api.ipify.org` (lines 1226-1260). These requests do not include the visitor's IP, so they locate the machine running the app.
+- `/api/auto-detect` is called automatically by the home page (`templates/index.html` lines 321-336) and by `/recommend` and `/market`. It queries `ip-api.com` (over plain HTTP), `ipapi.co` and `api.ipify.org` (lines 1226-1260). These requests do not include the visitor's IP, so they locate the machine running the app. It then sends the detected coordinates to Nominatim (`nominatim.openstreetmap.org`, OpenStreetMap) for reverse geocoding (helper `reverse_geocode`, line 1489) and to Open-Meteo (`api.open-meteo.com`) for current weather (lines 206-208, 1533).
+- `/api/suitability/from-coords` receives the browser's coordinates (from `templates/suitability.html`) and sends them to Nominatim for reverse geocoding (line 921).
 - `/api/location/detect`, `/api/location/current` and `/api/location/reverse-geocode` use `location_service.py` (lines 2626, 2648, 2708). It calls ipapi.co, ipinfo.io and geoplugin.net from the server, and BigDataCloud and OpenCage for reverse geocoding. The OpenCage request uses a placeholder API key, so it cannot succeed.
 
-**Known bug.** The route function `reverse_geocode()` for `/api/location/reverse-geocode` (line 2645) has the same name as the helper `reverse_geocode(lat, lon)` (line 1489) and replaces it. Every call to the helper therefore raises `TypeError`:
-
-- `/api/auto-detect` catches the error and always returns the New Delhi fallback, even when the IP lookup succeeded (the IP lookups still run first).
-- `/api/suitability/from-coords` returns HTTP 500.
-- The Nominatim lookup inside the helper (line 1492) and the Open-Meteo weather lookup that follows it (lines 206-208, 1533) are never reached on this path.
+**Fixed: `reverse_geocode` name clash.** The route function for `/api/location/reverse-geocode` used to be named `reverse_geocode`, which replaced the `reverse_geocode(lat, lon)` helper, so `/api/auto-detect` always returned the New Delhi fallback and `/api/suitability/from-coords` returned HTTP 500. The route function is now `api_location_reverse_geocode` (line 2645); the URL and its behavior are unchanged. As a result, the Nominatim and Open-Meteo requests described above now actually happen.
 
 ## Tests
+
+`tests/` holds unit tests for the location routes. They use only the standard library (`unittest`, `unittest.mock`), mock all outbound HTTP and fail if any real request is attempted. Run them from the repository root:
+
+```bash
+python -m unittest discover -s tests -v
+```
 
 The `test_*.py` files are smoke scripts. Most call a running server on port 5000 and print results. They do not fail on errors (they exit 0), so read their output.
 
@@ -103,6 +106,7 @@ model.pkl, *.pkl        Random Forest model and the two scalers
 Crop_recommendation.csv Training data
 templates/, static/     Jinja templates, CSS, JS, crop images
 test_*.py               Smoke scripts
+tests/                  Unit tests (unittest, network mocked)
 ```
 
 Some templates (`*_old.html`, `schemes_new.html`) are earlier versions kept in the repository.
