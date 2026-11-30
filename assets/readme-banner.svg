@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="t d">
+  <title id="t">CropMate: applied machine learning</title>
+  <desc id="d">Banner: crop recommendation web app. Python, Flask, scikit-learn, Bootstrap.</desc>
+  <defs>
+    <linearGradient id="rb-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1220"/><stop offset="1" stop-color="#111A2E"/>
+    </linearGradient>
+    <linearGradient id="rb-accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <pattern id="rb-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#22D3EE" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="rb-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#22D3EE" stop-opacity="0.22"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="320" rx="14" fill="url(#rb-bg)"/>
+  <rect width="1200" height="320" rx="14" fill="url(#rb-grid)"/>
+  <circle cx="1000" cy="160" r="230" fill="url(#rb-glow)"/>
+  <g><line x1="1000.0" y1="160.0" x2="905.0" y2="99.5" stroke="#22D3EE" stroke-opacity="0.55" stroke-width="1.5"/><line x1="1000.0" y1="160.0" x2="1086.4" y2="82.2" stroke="#8B5CF6" stroke-opacity="0.55" stroke-width="1.5"/><line x1="1000.0" y1="160.0" x2="1112.3" y2="203.2" stroke="#22D3EE" stroke-opacity="0.55" stroke-width="1.5"/><line x1="1000.0" y1="160.0" x2="922.2" y2="237.8" stroke="#8B5CF6" stroke-opacity="0.55" stroke-width="1.5"/><line x1="1000.0" y1="160.0" x2="1017.3" y2="268.0" stroke="#22D3EE" stroke-opacity="0.55" stroke-width="1.5"/><line x1="905.0" y1="99.5" x2="861.8" y2="168.6" stroke="#8B5CF6" stroke-opacity="0.55" stroke-width="1.5"/><line x1="922.2" y1="237.8" x2="861.8" y2="168.6" stroke="#22D3EE" stroke-opacity="0.55" stroke-width="1.5"/><line x1="1086.4" y1="82.2" x2="1112.3" y2="203.2" stroke="#8B5CF6" stroke-opacity="0.55" stroke-width="1.5"/><line x1="1112.3" y1="203.2" x2="1017.3" y2="268.0" stroke="#22D3EE" stroke-opacity="0.55" stroke-width="1.5"/><circle cx="1000" cy="160" r="19.0" fill="none" stroke="url(#rb-accent)" stroke-width="2.5"/><circle cx="1000" cy="160" r="6.9" fill="#22D3EE"/><circle cx="905.0" cy="99.5" r="6.0" fill="#0B1220" stroke="#8B5CF6" stroke-width="2"/><circle cx="1086.4" cy="82.2" r="6.0" fill="#0B1220" stroke="#22D3EE" stroke-width="2"/><circle cx="1112.3" cy="203.2" r="6.0" fill="#0B1220" stroke="#8B5CF6" stroke-width="2"/><circle cx="922.2" cy="237.8" r="6.0" fill="#0B1220" stroke="#22D3EE" stroke-width="2"/><circle cx="1017.3" cy="268.0" r="6.0" fill="#0B1220" stroke="#8B5CF6" stroke-width="2"/><circle cx="861.8" cy="168.6" r="6.0" fill="#0B1220" stroke="#22D3EE" stroke-width="2"/></g>
+  <rect x="56" y="58" width="44" height="4" rx="2" fill="url(#rb-accent)"/>
+  <text x="112" y="66" font-family="ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="22" letter-spacing="3" fill="#22D3EE">APPLIED MACHINE LEARNING</text>
+  <text x="54" y="156" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="64" font-weight="700" letter-spacing="-1" fill="#E6EDF7">CropMate</text>
+  <text x="56" y="217" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="34" fill="#93A1BC">Crop recommendation, comparison,</text>
+  <text x="56" y="263" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="34" fill="#93A1BC">profitability and a seasonal calendar</text>
+  
+  <rect x="0" y="316" width="1200" height="4" rx="2" fill="url(#rb-accent)" opacity="0.85"/>
+</svg>
