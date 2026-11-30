@@ -1,437 +1,122 @@
-# CropMate 🌱
+# CropMate
 
-**Your intelligent agricultural companion for data-driven farming decisions in 2025.**
+A Flask web app that recommends a crop from soil and climate readings, then adds tools for comparing crops, estimating profitability and browsing a seasonal calendar.
 
-CropMate is a comprehensive web application that uses machine learning to help farmers make informed decisions about crop selection, comparison, and farming practices. Built with Flask and featuring a modern, responsive UI with advanced agricultural intelligence.
+> Status: personal project, run with Flask's development server. Market, price and community content is sample data (see [Data notes](#data-notes)). Every page tries to detect the visitor's location automatically, in the browser and on the server (see [Privacy and external services](#privacy-and-external-services)).
 
-## 🏗️ System Architecture
+## What it does
 
-### Core Components
+| Page | What you get |
+| --- | --- |
+| `/recommend` | Enter N, P, K, temperature, humidity, pH and rainfall. The form calls `POST /api/smart-recommend`, which combines the Random Forest prediction with location, weather and profitability signals. |
+| `/compare` | Side-by-side comparison of two crops, with a map of suitable regions. |
+| `/profitability` | Revenue, net profit and margin from a crop, area (hectares) and total cost. |
+| `/calendar` | Sowing, growing and harvest periods for the 22 crops, filterable by Kharif, Rabi, Zaid or month. |
+| `/suitability` | Crop suitability by Indian state. |
+| `/market`, `/schemes`, `/community`, `/practices` | Reference pages. Their content is hard-coded in the Python source or templates, not fetched from live sources. |
 
-**Backend Layer (Flask)**
-- **Web Server**: Flask application with 36+ API endpoints
-- **ML Engine**: Random Forest classifier with preprocessing pipeline
-- **Data Services**: Comprehensive crop database with 22 crops
-- **Business Logic**: Profitability, suitability, and seasonal analysis
+`POST /predict` runs the model on its own (form fields `Nitrogen`, `Phosporus`, `Potassium`, `Temperature`, `Humidity`, `pH`, `Rainfall`). It responds by re-rendering `recommend.html`, which does not display the `result` value it is given, so the prediction is not visible in the response (`app.py` lines 693-734). The app defines 43 routes in `app.py`.
 
-**Frontend Layer**
-- **Responsive UI**: Bootstrap 5 with modern design
-- **Interactive Features**: Maps, calendars, comparison tools
-- **Real-time Updates**: AJAX-powered dynamic content
+## Quick start
 
-**Data Layer**
-- **ML Models**: Pre-trained Random Forest with scalers
-- **Crop Database**: Detailed information for all supported crops
-- **Geographic Data**: Indian states with climate zones
-- **Market Data**: Pricing and profitability metrics
-
-## ✨ Features
-
-### 🌾 Core Features (Fully Working)
-- **Crop Recommendation System**: Get personalized crop suggestions based on soil and climate data
-- **Crop Comparison Tool**: Compare two crops side-by-side with detailed analytics and interactive maps
-- **Profitability Calculator**: Estimate profits for any crop based on area and costs
-- **Seasonal Calendar**: Interactive calendar showing best sowing, growing, and harvesting times for all 22 crops
-- **Comprehensive Crop Database**: 22 crops with detailed information including growing tips, market prices, and regional suitability
-
-### 🚀 Advanced Features (Fully Implemented)
-- **Smart Recommendations**: Multi-factor analysis combining ML, location, weather, and profitability
-- **Location-Based Suitability**: State and district-specific crop recommendations
-- **Weather Integration**: Real-time weather data for enhanced recommendations
-- **Market Analysis**: Price trends, forecasting, and market insights
-- **Community Features**: Forums, success stories, and expert advice
-- **Government Schemes**: Comprehensive database of agricultural schemes and subsidies
-
-### 🚧 Upcoming Features (In Development)
-- **IoT Integration**: Sensor data integration for precision farming
-- **Mobile App**: Native iOS and Android applications
-- **Multi-language Support**: Regional Indian language support
-- **Advanced Analytics**: Historical data analysis and trend prediction
-
-## 🚀 Quick Start
-
-### Prerequisites
-- Python 3.7 or higher
-- pip (Python package installer)
-
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd Crop_Recommendation
-   ```
-
-2. **Create a virtual environment (recommended)**
-   ```bash
-   python -m venv .venv
-   # On Windows
-   .venv\Scripts\activate
-   # On macOS/Linux
-   source .venv/bin/activate
-   ```
-
-3. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Run the application**
-   ```bash
-   python app.py
-   ```
-
-5. **Access the application**
-   Open your browser and go to: `http://localhost:5000`
-
-## 📊 How to Use
-
-### Crop Recommendation
-1. Navigate to the "Crop Recommendation" page
-2. Enter your soil and climate data:
-   - **Nitrogen (N)**: 0-140
-   - **Phosphorus (P)**: 0-145
-   - **Potassium (K)**: 0-205
-   - **Temperature**: 8-44°C
-   - **Humidity**: 14-100%
-   - **pH Value**: 3.5-10
-   - **Rainfall**: 20-300mm
-3. Click "Get Recommendation" to receive personalized crop suggestions
-4. View detailed information about the recommended crop including growing tips, market prices, and suitable regions
-
-### Crop Comparison
-1. Navigate to the "Compare Crops" page
-2. Select two different crops from the available options
-3. View comprehensive comparison including:
-   - Climate suitability scores
-   - Soil compatibility data
-   - Profitability metrics
-   - Interactive map showing crop regions
-   - Detailed feature comparison table
-
-### Profitability Calculator
-1. Navigate to the "Profitability Calculator" page
-2. Select a crop from the dropdown menu
-3. Enter your farm area (in hectares) and total costs
-4. Get instant calculations showing:
-   - Expected yield based on crop type
-   - Gross revenue at current market prices
-   - Net profit after costs
-   - Profit margin percentage
-
-### Seasonal Calendar
-1. Navigate to the "Seasonal Calendar" page
-2. View the comprehensive calendar showing all 22 crops
-3. Filter by:
-   - **Show All**: View all crops at once
-   - **Season**: Filter by Kharif, Rabi, or Zaid seasons
-   - **Month**: Filter by specific months
-4. Color-coded activities:
-   - 🟢 **Green**: Sowing period
-   - 🟡 **Yellow**: Growing period
-   - 🔴 **Red**: Harvesting period
-5. Current month is highlighted with a blue border
-6. Hover over cells to see activity details
-
-## 🏗️ Project Structure
-
-```
-Crop_Recommendation/
-├── 📁 Core Application
-│   ├── app.py                    # Main Flask application (2,303 lines)
-│   ├── data_loader.py            # Crop database and utility functions
-│   ├── utils.py                  # Input validation and data parsing
-│   └── start.py                  # Application startup script
-│
-├── 🤖 Machine Learning
-│   ├── model.pkl                 # Trained Random Forest model
-│   ├── standscaler.pkl          # Standard scaler for preprocessing
-│   ├── minmaxscaler.pkl         # MinMax scaler for preprocessing
-│   ├── Crop_recommendation.csv  # Training dataset
-│   └── Crop Recommendation Using Machine Learning.ipynb # ML notebook
-│
-├── 🧪 Testing Suite
-│   ├── test_app.py              # Main application tests
-│   ├── test_calendar.py         # Calendar functionality tests
-│   ├── test_api.py              # API endpoint tests
-│   ├── test_compare.py          # Comparison feature tests
-│   ├── test_suitability.py      # Suitability analysis tests
-│   └── test_market_trends.py    # Market trends tests
-│
-├── 🎨 Frontend Assets
-│   ├── static/
-│   │   ├── style.css            # Custom CSS with modern design
-│   │   ├── images/              # Crop images (22 crops)
-│   │   └── crop.png             # Default crop image
-│   └── templates/
-│       ├── base.html            # Base template with navigation
-│       ├── index.html           # Home page
-│       ├── recommend.html       # Crop recommendation form
-│       ├── compare.html         # Crop comparison interface
-│       ├── profitability.html   # Profitability calculator
-│       ├── calendar.html        # Seasonal calendar
-│       ├── market.html          # Market trends and analysis
-│       ├── community.html       # Community features
-│       └── schemes.html         # Government schemes
-│
-├── 📋 Configuration
-│   ├── requirements.txt         # Python dependencies
-│   └── README.md               # This documentation
-│
-└── 🔧 Utilities
-    ├── generate_placeholders.py # Template generation utilities
-    ├── prepare_images.py        # Image processing utilities
-    └── update_templates.py      # Template update utilities
-```
-
-## 🔧 Technical Architecture
-
-### Machine Learning Pipeline
-- **Algorithm**: Random Forest Classifier (scikit-learn)
-- **Input Features**: 7 parameters (N, P, K, Temperature, Humidity, pH, Rainfall)
-- **Preprocessing**: MinMax Scaler → Standard Scaler pipeline
-- **Output**: Crop recommendation from 22 possible crops
-- **Model Files**: `model.pkl`, `minmaxscaler.pkl`, `standscaler.pkl`
-
-### Technology Stack
-**Backend Technologies**
-- **Framework**: Flask 2.3.3 (Python web framework)
-- **ML Libraries**: scikit-learn 1.3.0, numpy 1.24.3, pandas 2.0.3
-- **Data Processing**: Custom validation and parsing utilities
-- **Storage**: File-based (pickle models, CSV data)
-
-**Frontend Technologies**
-- **UI Framework**: Bootstrap 5.3.0 with responsive design
-- **JavaScript**: Vanilla JS with AJAX for dynamic content
-- **Maps**: Leaflet.js for interactive geographic visualization
-- **Icons**: Bootstrap Icons 1.10.0
-- **Styling**: Custom CSS with CSS variables and modern design
-
-**Data Architecture**
-- **Crop Database**: 22 crops with comprehensive metadata
-- **Geographic Data**: Indian states with climate zones and districts
-- **Seasonal Data**: Calendar information for all crops
-- **Market Data**: Pricing, profitability, and trend analysis
-
-### API Endpoints
-
-**Core Application Routes**
-- `GET /` - Home page
-- `GET /recommend` - Crop recommendation page
-- `GET /compare` - Crop comparison page
-- `GET /profitability` - Profitability calculator page
-- `GET /calendar` - Seasonal calendar page
-
-**ML & Data APIs**
-- `POST /predict` - Basic crop prediction API
-- `POST /api/smart-recommend` - Advanced multi-factor recommendation
-- `GET /api/crops` - List all available crops
-- `GET /api/crops/<crop_name>` - Get detailed crop information
-
-**Calendar & Seasonal APIs**
-- `GET /api/calendar/season/<season>` - Get crops by season (Kharif/Rabi/Zaid)
-- `GET /api/calendar/month/<month>` - Get crops by specific month
-
-**Location & Suitability APIs**
-- `GET /api/states` - Get all Indian states
-- `GET /api/suitability/<state_name>` - Get suitable crops for state
-- `GET /api/suitability/crop/<crop_name>/<state_name>` - Detailed suitability analysis
-
-**Market & Business APIs**
-- `GET /api/market/trends` - Market trends for crops
-- `GET /api/market/forecast/<crop_name>` - Price forecasting
-- `GET /api/market/insights/<crop_name>` - Market insights
-- `GET /api/schemes` - Government schemes and subsidies
-
-**Community & Social APIs**
-- `GET /api/community/forums` - Community forums
-- `GET /api/community/success-stories` - Farmer success stories
-- `GET /api/community/expert-advice` - Expert advice and tips
-
-## 🧪 Testing & Quality Assurance
-
-### Comprehensive Test Suite
-
-Run the complete test suite to verify all functionality:
+Tested on Python 3.10 (Windows). The pinned numpy and pandas versions support Python 3.8 to 3.11.
 
 ```bash
-# Test the main application and all routes
-python test_app.py
-
-# Test calendar functionality and seasonal data
-python test_calendar.py
-
-# Test API endpoints and data integrity
-python test_api.py
-
-# Test crop comparison features
-python test_compare.py
-
-# Test suitability analysis
-python test_suitability.py
-
-# Test market trends and forecasting
-python test_market_trends.py
+git clone https://github.com/onkardamal/crop-mate.git
+cd crop-mate
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+python app.py
 ```
 
-### Test Coverage
+Open http://127.0.0.1:5000. `python app.py` starts Flask in debug mode, which is for local use only. Do not expose it to a network or deploy it as is.
 
-**Application Tests (`test_app.py`)**
-- ✅ Server connectivity and startup
-- ✅ All 36+ API endpoints
-- ✅ Route handling and error responses
-- ✅ Template rendering
-- ✅ Static file serving
+`start.py` is an alternative launcher that checks dependencies and model files first. It binds to `0.0.0.0` with debug on, so use it only on a trusted network.
 
-**Calendar Tests (`test_calendar.py`)**
-- ✅ Seasonal data generation
-- ✅ Month-based filtering
-- ✅ Season-based filtering (Kharif/Rabi/Zaid)
-- ✅ Cross-year date handling
-- ✅ Calendar API endpoints
+## Machine learning
 
-**API Tests (`test_api.py`)**
-- ✅ Crop recommendation API
-- ✅ Crop details API
-- ✅ Location suitability API
-- ✅ Market trends API
-- ✅ Community features API
+- Model: scikit-learn `RandomForestClassifier` (100 trees, 22 classes), saved as `model.pkl`.
+- Preprocessing: `minmaxscaler.pkl` followed by `standscaler.pkl`, applied in that order (`app.py` lines 710-712).
+- Training data: `Crop_recommendation.csv`, 2,200 rows, 7 features, 22 crop labels. Training is in `Crop Recommendation Using Machine Learning.ipynb`.
+- `utils.py` defines input ranges: N 0-140, P 0-145, K 0-205, temperature 8-44 C, humidity 14-100 %, pH 3.5-10, rainfall 20-300 mm. Only `POST /predict` checks them (`app.py` line 704). `/api/smart-recommend`, which the `/recommend` form uses, does not, and the form's own limits are wider (for example rainfall up to 4000 mm and temperature up to 50 C).
+- The three pickles record scikit-learn 1.3.2, and `requirements.txt` pins `scikit-learn==1.3.2` to match. Loading them with a different scikit-learn version raises `InconsistentVersionWarning` and is not guaranteed to work.
 
-**Feature-Specific Tests**
-- ✅ Crop comparison functionality
-- ✅ Suitability analysis algorithms
-- ✅ Market trend calculations
-- ✅ Profitability computations
+## Data notes
 
-## 📱 Supported Crops
+- Market data comes from the hard-coded `MARKET_DATA` dictionary in `app.py`, adjusted by fixed per-city multipliers (`get_market_trends`, `apply_location_adjustments`, from line 410). It is not live market data.
+- `get_real_market_prices` (`app.py` lines 1951-2001) adds random variation to those prices on each call, despite its name. A comment in the code says the location-based pricing is simulated.
+- Forum posts, success stories and expert advice are static sample content (`COMMUNITY_DATA`, `app.py` line 2170).
+- Crop profiles (`data_loader.py`) and seasonal calendar entries (`app.py` line 29 onward) are curated by hand.
 
-The application supports 22 different crops with comprehensive data:
+## Privacy and external services
 
-**Grains & Cereals**: Rice, Maize  
-**Fiber Crops**: Jute, Cotton  
-**Fruits**: Coconut, Papaya, Orange, Apple, Muskmelon, Watermelon, Grapes, Mango, Banana, Pomegranate  
-**Pulses**: Lentil, Blackgram, Mungbean, Mothbeans, Pigeonpeas, Kidneybeans, Chickpea  
-**Commercial Crops**: Coffee  
+CropMate contacts third-party services from both the visitor's browser and the server.
 
-Each crop includes:
-- Detailed description and growing tips
-- Growing season information (Kharif/Rabi/Zaid)
-- Water requirements
-- Soil type preferences
-- Expected yield estimates
-- Current market prices (in Indian Rupees)
-- Suitable Indian states/regions
-- Climate suitability scores
-- Profitability metrics
-- Seasonal calendar data
+**In the browser.** `static/location-detector.js` is loaded on every page (`templates/base.html`) and runs when the page loads, unless a location is already saved. It:
 
-## 🗓️ Seasonal Calendar Features
+1. asks for the browser's location (the browser shows a permission prompt) and sends the coordinates to `/api/location/reverse-geocode`, falling back to `api.bigdatacloud.net` directly;
+2. if that is refused or fails, calls `ipapi.co`, `ipinfo.io` and `www.geoplugin.net` directly from the browser, which sends the visitor's IP address to those services.
 
-The enhanced calendar system provides:
+The detected location is stored in `localStorage` (`cropmate_location`).
 
-- **Complete Coverage**: All 22 crops included with seasonal data
-- **Smart Filtering**: Filter by seasons (Kharif, Rabi, Zaid) or specific months
-- **Visual Indicators**: Color-coded activities with activity codes (S, G, H)
-- **Cross-Year Ranges**: Proper handling of seasons spanning year boundaries
-- **Current Month Highlighting**: Blue border around the current month
-- **Responsive Design**: Works perfectly on all device sizes
-- **Error Handling**: Graceful handling of API failures with user feedback
-- **Loading States**: Visual feedback during data loading
+**On the server** (`app.py`):
 
-## 🎨 UI/UX Features
+- `/api/auto-detect` is called automatically by the home page (`templates/index.html` lines 321-336) and by `/recommend` and `/market`. It queries `ip-api.com` (over plain HTTP), `ipapi.co` and `api.ipify.org` (lines 1226-1260). These requests do not include the visitor's IP, so they locate the machine running the app.
+- `/api/location/detect`, `/api/location/current` and `/api/location/reverse-geocode` use `location_service.py` (lines 2626, 2648, 2708). It calls ipapi.co, ipinfo.io and geoplugin.net from the server, and BigDataCloud and OpenCage for reverse geocoding. The OpenCage request uses a placeholder API key, so it cannot succeed.
 
-- **Responsive Design**: Works on desktop, tablet, and mobile devices
-- **Modern Interface**: Clean, intuitive design with Bootstrap 5
-- **Interactive Elements**: Tooltips, loading states, hover effects
-- **Visual Feedback**: Success/error messages, progress indicators
-- **Accessibility**: Proper semantic HTML and ARIA labels
-- **Performance**: Optimized loading and smooth interactions
-- **Color-Coded Calendar**: Intuitive visual representation of farming activities
+**Known bug.** The route function `reverse_geocode()` for `/api/location/reverse-geocode` (line 2645) has the same name as the helper `reverse_geocode(lat, lon)` (line 1489) and replaces it. Every call to the helper therefore raises `TypeError`:
 
-## 🚀 Performance & Scalability
+- `/api/auto-detect` catches the error and always returns the New Delhi fallback, even when the IP lookup succeeded (the IP lookups still run first).
+- `/api/suitability/from-coords` returns HTTP 500.
+- The Nominatim lookup inside the helper (line 1492) and the Open-Meteo weather lookup that follows it (lines 206-208, 1533) are never reached on this path.
 
-### Current Performance
-- **Response Time**: < 200ms for ML predictions
-- **Concurrent Users**: Supports moderate traffic (single-threaded Flask)
-- **Memory Usage**: ~50MB base memory footprint
-- **Model Loading**: Pre-loaded models for instant predictions
+## Tests
 
-### Optimization Features
-- **Model Caching**: ML models loaded once at startup
-- **Static Asset Optimization**: Compressed images and CSS
-- **Efficient Data Structures**: Dictionary-based lookups for O(1) access
-- **Responsive Design**: Optimized for mobile and desktop
+The `test_*.py` files are smoke scripts. Most call a running server on port 5000 and print results. They do not fail on errors (they exit 0), so read their output.
 
-### Scalability Considerations
-- **Database Migration**: Ready for PostgreSQL/MySQL integration
-- **Microservices**: Modular architecture for service separation
-- **Caching Layer**: Redis integration for session management
-- **Load Balancing**: Horizontal scaling with multiple Flask instances
+```bash
+python app.py                    # terminal 1
+python test_app.py               # terminal 2
+python test_calendar.py
+python test_api.py
+python test_compare.py
+python test_compare_api.py
+python test_suitability.py
+python test_market_trends.py
+python test_location_detection.py   # calls third-party IP and geocoding services directly
+```
 
-## 🔮 Future Roadmap
+There are eight scripts. `test_location_detection.py` imports `location_service.py` and sends this machine's public IP address to external geolocation services, and it also calls the `/api/location/*` endpoints, so run it only if you accept that. The other seven only talk to the local server. No script exercises `/api/smart-recommend`, which is what the `/recommend` form uses.
 
-### Phase 1: Enhanced Intelligence (Q2 2025)
-- **Real-time Weather Integration**: Live weather API integration
-- **Advanced ML Models**: Deep learning for better predictions
-- **IoT Sensor Integration**: Soil moisture, temperature sensors
-- **Predictive Analytics**: Yield forecasting and risk assessment
+On Windows, set `PYTHONUTF8=1` first (`set PYTHONUTF8=1` in cmd, `$env:PYTHONUTF8=1` in PowerShell). The scripts print emoji, which the default console encoding cannot encode.
 
-### Phase 2: Mobile & Accessibility (Q3 2025)
-- **Mobile App**: Native iOS and Android applications
-- **Offline Mode**: Local data storage for remote areas
-- **Multi-language Support**: Hindi, Tamil, Telugu, Bengali
-- **Voice Interface**: Speech-to-text for data entry
+## Project layout
 
-### Phase 3: Community & Commerce (Q4 2025)
-- **Farmer Marketplace**: Direct buyer-seller connections
-- **Supply Chain Integration**: Logistics and transportation
-- **Financial Services**: Micro-loans and insurance
-- **Expert Consultation**: Video calls with agricultural experts
+```
+app.py                  Flask app: routes, ML inference, calculators, sample data
+data_loader.py          Crop database (22 crops) and scoring helpers
+utils.py                Input validation and range parsing
+location_service.py     Location helpers used by the /api/location/* routes
+start.py                Optional launcher with dependency checks
+model.pkl, *.pkl        Random Forest model and the two scalers
+Crop_recommendation.csv Training data
+templates/, static/     Jinja templates, CSS, JS, crop images
+test_*.py               Smoke scripts
+```
 
-## 🤝 Contributing
+Some templates (`*_old.html`, `schemes_new.html`) are earlier versions kept in the repository.
 
-Contributions are welcome! Please feel free to submit pull requests or open issues for bugs and feature requests.
+## Known limitations
 
-### Development Setup
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests for new functionality
-5. Submit a pull request
+- Development server only. There are no user accounts and no database; data lives in code, pickles and a CSV.
+- Reference and market data are illustrative. Do not use the profitability or market output for real decisions.
+- Three image files are placeholders: `static/images/crop.png` (empty), `static/images/wheat.png` and `static/images/sugarcane.png`.
 
-## 📄 License
+## Acknowledgments
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+The training data is the Crop Recommendation dataset, credited to Kaggle in earlier versions of this README (the exact source has not been re-verified). Also Leaflet.js, Bootstrap 5 and Bootstrap Icons. Seasonal data follows common Indian agricultural calendars.
 
-## 🙏 Acknowledgments
+## License
 
-- Dataset: Crop Recommendation Dataset from Kaggle
-- Icons: Bootstrap Icons
-- Maps: Leaflet.js
-- UI Framework: Bootstrap 5
-- Seasonal Data: Based on Indian agricultural practices
-
-## 📊 System Metrics
-
-### Codebase Statistics
-- **Total Lines of Code**: 2,500+ lines
-- **Python Files**: 8 core modules
-- **HTML Templates**: 18 responsive pages
-- **API Endpoints**: 36+ RESTful endpoints
-- **Test Coverage**: 6 comprehensive test suites
-- **Supported Crops**: 22 with full metadata
-
-### Technical Specifications
-- **Python Version**: 3.7+ compatible
-- **Flask Version**: 2.3.3
-- **ML Framework**: scikit-learn 1.3.0
-- **Frontend**: Bootstrap 5.3.0
-- **Browser Support**: Chrome, Firefox, Safari, Edge
-- **Mobile Support**: iOS 12+, Android 8+
-
----
-
-**Last Updated**: December 2024  
-**Version**: 2.1.0  
-**Status**: Production Ready with Advanced ML Pipeline  
-**License**: MIT License
+No license file is currently in the repository.
